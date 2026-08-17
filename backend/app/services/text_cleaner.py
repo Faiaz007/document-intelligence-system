@@ -12,7 +12,19 @@ _EXCESSIVE_BLANKS = re.compile(r"\n{3,}")
 
 def clean_pages(pages: list[PageText]) -> list[PageText]:
     """Apply clean_text() to every page, keeping page numbers intact."""
-    return [PageText(page=p.page, text=clean_text(p.text)) for p in pages]
+    cleaned_pages = []
+
+    for p in pages:
+        cleaned_text = clean_text(p.text)
+
+        new_page = PageText(
+            page=p.page,
+            text=cleaned_text
+        )
+
+        cleaned_pages.append(new_page)
+
+    return cleaned_pages
 
 
 def clean_text(text: str) -> str:
