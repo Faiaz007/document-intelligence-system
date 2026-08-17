@@ -23,6 +23,61 @@ Question → rewrite (if follow-up) → embed → retrieve
 - **Frontend:** React + Vite
 - **Docker:** docker-compose (Bonus)
 
+## System Architecture
+
+The application consists of a React frontend and a FastAPI backend. The backend orchestrates two primary workflows: **Document Ingestion** and **Query Processing (RAG)**, backed by Gemini for AI tasks and FAISS for vector storage.
+
+```mermaid
+graph TD
+    subgraph Client [Frontend]
+        UI[React SPA]
+    end
+
+    subgraph Backend [FastAPI Backend]
+        API[API Endpoints]
+        
+        subgraph Ingestion [Ingestion Pipeline]
+            Parser[Document Parser]
+            Chunker[Text Chunker]
+            DocEmbed[Embedder]
+        end
+        
+        subgraph Query [Query Pipeline]
+            Rewriter[Query Rewriter]
+            Retriever[Hybrid Retriever<br/>FAISS + BM25]
+            Generator[RAG Generator]
+        end
+    end
+
+    subgraph Storage [Data Storage]
+        FAISS[(FAISS Vector Index)]
+        Memory[(Session History)]
+    end
+
+    %% External APIs
+    Gemini((Google Gemini API))
+
+    %% Ingestion Flow
+    UI -->|1. Upload Document| API
+    API --> Parser
+    Parser --> Chunker
+    Chunker --> DocEmbed
+    DocEmbed -->|Embeddings| Gemini
+    DocEmbed -->|Store Vectors| FAISS
+
+    %% Query Flow
+    UI -->|2. Ask Question| API
+    API --> Rewriter
+    Rewriter -->|Fetch Context| Memory
+    Rewriter -->|Rewrite Query| Gemini
+    Rewriter --> Retriever
+    Retriever -->|Semantic + Keyword| FAISS
+    Retriever -->|Top-K Chunks| Generator
+    Generator -->|Prompt + Context| Gemini
+    Generator -->|Stream Answer| API
+    API -->|SSE Stream| UI
+```
+
 ## Prerequisites
 
 - Python 3.12, Node 24 (or Docker)
@@ -35,7 +90,7 @@ Question → rewrite (if follow-up) → embed → retrieve
 ## Run locally (no Docker)
 
 ```bash
-cp .env.example .env        # then add your GOOGLE_API_KEY
+cp .env        # then add your GOOGLE_API_KEY
 
 # Backend  -> http://localhost:8000  (Swagger at /docs)
 cd backend
@@ -50,7 +105,7 @@ cd ../frontend && npm install && npm run dev
 Open http://localhost:5173, upload `sample_data/sample_retinal_paper.pdf` (or any
 PDF/TXT), then ask questions like *"What are the main objectives of this research?"*.
 
-## Run with Docker (Bonus)
+## Run with Docker 
 
 ```bash
 cp .env.example .env        # add GOOGLE_API_KEY
@@ -66,7 +121,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests/ -q
 ```
 
-## Evaluation (Bonus — needs API key)
+## Evaluation (needs API key)
 
 8 predefined questions over the sample paper measuring:
 retrieval **hit@k** (semantic vs keyword vs hybrid), answer **relevance**,
