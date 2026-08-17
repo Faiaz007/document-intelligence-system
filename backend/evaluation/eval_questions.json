@@ -1,0 +1,34 @@
+[
+  {
+    "question": "What are the main objectives of this research?",
+    "evidence": ["automated pipeline", "classifies fundus images", "compare", "interpretability", "saliency maps"]
+  },
+  {
+    "question": "Which model achieved the highest overall accuracy and what was it?",
+    "evidence": ["vision transformer", "94.2%", "ViT-S/16"]
+  },
+  {
+    "question": "How many fundus images are in the dataset and how was it split?",
+    "evidence": ["3,200", "70% training", "15% validation", "15% testing"]
+  },
+  {
+    "question": "What explainability techniques were used to interpret the models?",
+    "evidence": ["Grad-CAM", "SHAP", "heatmaps"]
+  },
+  {
+    "question": "What is the main limitation of the study?",
+    "evidence": ["moderate dataset size", "multi-center", "generalizability"]
+  },
+  {
+    "question": "Which architectures were compared in the experiments?",
+    "evidence": ["ResNet-50", "EfficientNet-B3", "vision transformer", "hybrid"]
+  },
+  {
+    "question": "What sensitivity and specificity were reported for diabetic retinopathy detection?",
+    "evidence": ["96.1%", "91.4%"]
+  },
+  {
+    "question": "According to the conclusion, why is this system promising for retinal screening?",
+    "evidence": ["high accuracy", "interpretable saliency maps", "scalable"]
+  }
+]
